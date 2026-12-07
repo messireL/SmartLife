@@ -1,0 +1,52 @@
+name: Selected AI CODE/DOCS and independent Findings — HELD
+
+# New trusted caller for an owner-controlled same-repository PR only.
+# Source Draft PR: not loaded by pull_request_target until default-branch merge.
+# Do NOT merge until first trusted Central/root registration is approved.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selected-ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: ${{ github.repository == 'messireL/SmartLife' && github.actor == github.repository_owner && github.event.pull_request.user.login == github.repository_owner && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false }}
+    name: Selected AI CODE + DOCS
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    uses: messireL/ai-ci-orchestrator/.github/workflows/minimax-review.yml@2699146a9da9add80f8c91f7880addfd07491f3e
+    with:
+      repository: ${{ github.repository }}
+      pr_number: ${{ github.event.pull_request.number }}
+      head_sha: ${{ github.event.pull_request.head.sha }}
+      r152_normal: true
+      fresh_live: false
+      provider_v2_runtime: true
+      provider_runtime_generation: '5'
+
+  enforce-findings:
+    name: Mandatory independent zero Critical/Substantial
+    needs: review
+    if: ${{ always() && github.repository == 'messireL/SmartLife' && github.actor == github.repository_owner && github.event.pull_request.user.login == github.repository_owner && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      id-token: write
+    uses: messireL/ai-ci-orchestrator/.github/workflows/mandatory-ai-findings-policy.yml@2699146a9da9add80f8c91f7880addfd07491f3e
+    with:
+      repository: ${{ github.repository }}
+      pr_number: ${{ github.event.pull_request.number }}
+      head_sha: ${{ github.event.pull_request.head.sha }}
+      r152_gate: normal
+      provider_v2_runtime: true
+      provider_runtime_generation: '5'
